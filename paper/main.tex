@@ -1,0 +1,358 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=30mm,top=27mm,bottom=29mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks,pdfauthor={},pdftitle={Eventual unimodality of centered differences of Gaussian polynomials}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\gb}[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}_{\!q}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\coef}[1]{[q^{#1}]}
+\setlength{\parskip}{2pt}
+\raggedbottom
+\begin{document}
+\begin{center}
+  {\LARGE\bfseries Eventual unimodality of centered differences\\[4pt]
+  of Gaussian polynomials\par}
+  \vspace{9pt}
+  {\small Working manuscript \quad$\cdot$\quad December 2026}
+\end{center}
+\begin{abstract}
+For each fixed $k\ge5$ we prove part (iv) of Conjecture 1.1 of
+Stanley and Zanello on the difference of two Gaussian polynomials with a common
+center. The threshold for the larger rectangle is uniform in the width of the
+smaller one. The main estimate bounds first differences from below all the way
+to the middle coefficient. We obtain it by estimating second differences near
+the center and using exact reflection. An injection between restricted
+partitions handles small degrees. The exceptional shift $1$ yields a strict
+local minimum at degree $1$. A second proof uses only integer differences and is formalized in Lean~4.
+\end{abstract}
+
+\section{The conjecture}
+For integers $s,W\ge0$, write
+\[
+ P_{s,W}(q)=\gb{s+W}{s}=\prod_{i=1}^{s}\frac{1-q^{W+i}}{1-q^i}.
+\]
+This polynomial enumerates partitions in an $s$ by $W$ rectangle by size.
+Indeed, splitting according to whether all $s$ rows are nonempty gives
+$P_{s,W}=P_{s-1,W}+q^sP_{s,W-1}$ for $s,W>0$, with boundary values $1$.
+The product satisfies the same recurrence. Complementing the diagram and
+rotating by $180^\circ$ gives $P_{s,W}(q)=q^{sW}P_{s,W}(q^{-1})$.
+
+A finite sequence is unimodal if it is weakly increasing up to some index
+and weakly decreasing thereafter. We include all coefficients from degree
+$0$ through the common ambient degree, allowing zero endpoints.
+
+\begin{theorem}\label{thm:main}
+For every integer $k\ge5$ there is an $L_0(k)$ such that the following holds
+for every integer $L\ge L_0(k)$. Put $r=k-2$ and $D=kL$.
+For any integer $B\ge0$ for which $h=(D-rB)/2$ is a nonnegative integer,
+the polynomial
+\begin{equation}\label{eq:F}
+ F(q)=P_{k,L}(q)-q^hP_{r,B}(q)
+\end{equation}
+has nonnegative, unimodal coefficients if $h\ne1$. When $h=1$ the
+coefficient sequence fails to be unimodal.
+\end{theorem}
+
+Taking $m=L+k$ and $b=B+k-2$ gives the parameters of
+\cite[Conjecture~1.1(iv)]{sz}. In particular $h=1$ is equivalent to
+$(k-2)b=km-4k+2$. Stanley and Zanello treated $k=5$ in that paper.
+Koutschan, Uncu and Wong treated $k=6,7$ in \cite[Section~4]{kuw}.
+Here the same argument works for each fixed $k\ge5$.
+
+\section{A uniform difference estimate}
+Write $a_j=\coef{j}P_{k,L}$, extending by zero to $j\in\Z$, and set
+$d_j=a_j-a_{j-1}$. Reflection gives
+\begin{equation}\label{eq:reflection}
+ d_{D-j+1}=-d_j .
+\end{equation}
+The shift by one in this identity matters when $D$ is even. We will use the
+following quantitative estimate.
+
+\begin{proposition}\label{prop:lower}
+Fix $k\ge5$. There are constants $c>0$ and $L_1$, depending only on $k$,
+such that for $L\ge L_1$ and $L/4\le j\le D/2$,
+\[
+ d_j\ \ge\ c L^{k-3}\min\{L,D-2j+1\}.
+\]
+\end{proposition}
+
+Let $x_+=\max(x,0)$. For $s\ge2$ let $g_s$ denote the density of the sum
+of $s$ independent uniform random variables on $[0,1]$. Thus
+\begin{equation}\label{eq:density}
+ g_s(x)=\frac{1}{(s-1)!}\sum_{u=0}^s(-1)^u\binom{s}{u}(x-u)_+^{s-1}.
+\end{equation}
+For $s=2$ this is the triangular density. Integrating the formula for
+$g_{s-1}$ from $x-1$ to $x$ and using Pascal's identity proves the formula
+by induction. Related uses of this density for partition coefficients appear
+in \cite{alp,asymp}. The estimates below give simultaneous control of two
+successive differences, including at the knots of the density.
+
+\begin{lemma}\label{lem:shape}
+For $s\ge3$, $g_s'(x)>0$ for $0<x<s/2$. For $k\ge5$,
+$g_k''$ is continuous and $g_k''(k/2)<0$.
+\end{lemma}
+\begin{proof}
+Each $g_s$ is symmetric about $s/2$, is supported on $[0,s]$, and is positive
+in its interior. These facts follow by convolution, starting with $g_2$.
+For $s\ge3$ we have
+\[
+ g_s'(x)=g_{s-1}(x)-g_{s-1}(x-1).
+\]
+For $0<x<s/2$, the point $x$ is in $(0,s-1)$ and is strictly closer
+to $(s-1)/2$ than $x-1$ is. The triangular base case and induction now give
+strict positivity. Differentiating once more, with $z=(k-2)/2$, gives
+\[
+ g_k''(k/2)=g_{k-2}(z+1)-2g_{k-2}(z)+g_{k-2}(z-1)<0.
+\]
+Continuity follows directly from \eqref{eq:density}.
+\end{proof}
+
+\begin{lemma}\label{lem:asymp}
+For fixed $k\ge5$, uniformly in the integers $0\le j\le kL$ as
+$L\to\infty$,
+\begin{align}
+ d_j&=\frac{L^{k-2}}{k!}g_k'(j/L)+O_k(L^{k-3}),\label{eq:first}\\
+ d_j-d_{j-1}&=\frac{L^{k-3}}{k!}g_k''(j/L)+O_k(L^{k-4}).\label{eq:second}
+\end{align}
+\end{lemma}
+\begin{proof}
+For $\nu=1,2$ set $e=k-1-\nu$ and consider
+\[
+ R_\nu(q)=\frac{(1-q)^{\nu-1}}{\prod_{i=2}^{k}(1-q^i)}.
+\]
+The pole at $1$ has order $e+1$ and leading term
+$(1-q)^{-e-1}/k!$, since $(1-q^i)/(1-q)$ tends to $i$.
+At a root of unity of order $v\ge2$ the pole order is at most
+$\lfloor k/v\rfloor\le\lfloor k/2\rfloor\le k-3\le e$.
+Both rational functions are proper. Each partial fraction
+$(1-q/\zeta)^{-a}$ contributes $\zeta^{-t}\binom{t+a-1}{a-1}$ to
+degree $t\ge0$. Consequently
+\begin{equation}\label{eq:partial}
+ \coef{t}R_\nu=\frac{t^e}{k!\,e!}+O_k((t+1)^{e-1})\qquad(t\ge0).
+\end{equation}
+
+Expand the numerator of $P_{k,L}$ over subsets $S$ of $\{1,\ldots,k\}$.
+Writing $u=|S|$ and $w(S)=\sum_{i\in S}i$, its contribution to
+$\coef{j}(1-q)^\nu P_{k,L}$ is $(-1)^u\coef{j-uL-w(S)}R_\nu$.
+Negative indices contribute zero. For $0\le j\le kL$, \eqref{eq:partial}
+therefore gives
+\[
+ \coef{j-uL-w(S)}R_\nu
+ =\frac{(j-uL)_+^e}{k!\,e!}+O_k(L^{e-1}).
+\]
+Indeed $0\le w(S)\le k(k+1)/2$, and the derivative of $x_+^e$ on
+$x\le kL$ is bounded by $e(kL)^{e-1}$. This estimate also covers a shift
+across zero. Summing over the $2^k$ subsets, grouping by $u$, and
+differentiating \eqref{eq:density} $\nu$ times proves both assertions.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:lower}]
+Choose $\delta>0$ so small that $k/2-\delta>1/4$ and
+$g_k''(x)\le-\eta$ for some $\eta>0$ whenever $|x-k/2|\le2\delta$.
+By Lemma~\ref{lem:shape}, $g_k'$ has a strictly positive minimum on
+$[1/4,k/2-\delta]$. Equation~\eqref{eq:first} yields
+$d_j\ge c_1 L^{k-2}$ throughout this interval in $j/L$ for all large $L$.
+
+Now suppose $k/2-\delta\le j/L\le k/2$. For $L\ge1/\delta$, every
+integer $i$ with $j<i\le D-j+1$ satisfies $|i/L-k/2|\le2\delta$.
+Equation~\eqref{eq:second} gives $d_i-d_{i-1}\le-c_2 L^{k-3}$ for
+some $c_2>0$ and all sufficiently large $L$. Hence by \eqref{eq:reflection},
+\[
+ 2d_j=d_j-d_{D-j+1}
+     =\sum_{i=j+1}^{D-j+1}(d_{i-1}-d_i)
+     \ge c_2(D-2j+1)L^{k-3}.
+\]
+At $j=\lfloor D/2\rfloor$ the sum has one or two terms according to the
+parity of $D$. Taking $c=\min(c_1,c_2/2)$ proves the claim.
+\end{proof}
+
+\section{Comparison with the smaller rectangle}
+Let $p_s(t)$ count partitions of $t$ with all parts in
+$\{2,\ldots,s\}$, with $p_s(0)=1$ and $p_s(t)=0$ for $t<0$.
+The generating function is $\prod_{i=2}^{s}(1-q^i)^{-1}$.
+Set $b_j=\coef{j}(1-q)q^hP_{r,B}$.
+
+\begin{lemma}\label{lem:upper}
+For fixed $k\ge5$ and $L\ge1$ we have $|b_j|\le C_kL^{k-4}$ for
+$0\le j\le D/2$, uniformly in all admissible $B,h$.
+\end{lemma}
+\begin{proof}
+For $t\ge0$, choosing the multiplicities of parts $3,\ldots,r$ leaves
+at most one possible multiplicity for the part $2$. Thus
+$p_r(t)\le(t+1)^{r-2}$. Expanding $\prod_{i=1}^r(1-q^{B+i})$ expresses
+$b_j$ as a signed sum of $2^r$ values $p_r(t)$ with $t\le j-h\le D/2$.
+The bound follows since $r-2=k-4$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $h\ne1$. In the range $L/4\le j\le D/2$, Proposition~\ref{prop:lower}
+and Lemma~\ref{lem:upper} imply
+\[
+ \coef{j}(1-q)F=d_j-b_j\ge L^{k-4}(cL-C_k)>0
+\]
+once $L$ is large enough in terms of $k$ alone.
+
+For $0\le j<L/4$ the numerator of $P_{k,L}$ contributes only its
+constant term, so $d_j=p_k(j)$. If $j<h$ then $b_j=0$. Otherwise
+\[
+ rB=kL-2h\ge kL-2j>(k-2)j=rj.
+\]
+In particular $B>j$, so $b_j=p_r(j-h)$. For $h=0$ the inclusion
+of allowed part sets gives $p_r(j)\le p_k(j)$. For $h\ge2$, fix a
+partition of $h$ into twos and threes, taking one three for odd $h$ and
+only twos for even $h$. Adding these fixed multiplicities is injective
+because they can be subtracted again. This gives $p_r(j-h)\le p_k(j)$.
+
+Both terms in \eqref{eq:F} are symmetric about $D/2$ because $2h+rB=D$.
+Starting with the zero coefficient at degree $-1$, the inequalities just
+proved give nonnegativity and weak increase up to $\lfloor D/2\rfloor$.
+Reflection supplies the other half, including equal middle terms for odd
+$D$. Finally, for $h=1$ and $L\ge2$ the relation $rB=kL-2$ forces
+$B\ge1$. The first three coefficients of $P_{k,L}$ are $1,1,2$ and
+the first two of $P_{r,B}$ are $1,1$. Thus $F$ begins $1,0,1$, as claimed.
+\end{proof}
+
+\section{An integer proof of the slope comparison}\label{sec:lean}
+We give a second proof of Theorem~\ref{thm:main} that uses only finite
+differences. This is the argument formalized in Lean. In particular, the
+formal statement quantifies over the threshold before it quantifies over
+$B$ and $h$. Write $G_s(j)=\coef{j}P_{s,L}$,
+$\Delta u(j)=u(j)-u(j-1)$, $d_s=\Delta G_s$, $e_s=\Delta d_s$ and
+$f_s=\Delta e_s$. We suppress the width unless it varies. Put $X=L+1$.
+For any of $u=G,d,e$, the product identity gives
+\begin{equation}\label{eq:stride}
+ u_s(j)-u_s(j-s)=u_{s-1}(j)-u_{s-1}(j-L-s).
+\end{equation}
+The Gaussian recurrence also gives, for $u=G,d,e,f$ and $L>0$,
+\begin{equation}\label{eq:pascal}
+ u_{s,L}(j)=u_{s-1,L}(j)+u_{s,L-1}(j-s).
+\end{equation}
+
+\subsection{Bounds by cancellation}
+We claim the following estimates uniformly in $j\in\Z$.
+\begin{align*}
+ |d_s(j)|&=O_s(X^{s-2}) &&(s\ge2),\\
+ |e_s(j)|&=O_s(X^{s-3}) &&(s\ge3),\\
+ |f_s(j)|&=O_s(X^{s-4}) &&(s\ge5).
+\end{align*}
+In each line it suffices to prove the first case, since iterating
+\eqref{eq:pascal} sums at most $L$ terms and a bounded width-zero term.
+For $0\le j\le L$ we have $G_2(j)=1+\lfloor j/2\rfloor$ by
+\eqref{eq:stride} and the one-row formula. Reflection gives $|d_2|\le1$.
+
+For $e_3$, the stride of length three in $d_3$ is bounded by $2$ by
+\eqref{eq:stride}. The stride of length two is also bounded. To see this,
+iterate \eqref{eq:pascal} for $d_3(j)-d_3(j-2)$. At width $W=L-i$
+and index $x=j-3i$, the new summand is
+\[
+ d_{2,W}(x)-d_{2,W}(x-2)=d_{1,W}(x)-d_{1,W}(x-W-2).
+\]
+Since $d_{1,W}(x)=\mathbf1_{x=0}-\mathbf1_{x=W+1}$, the four possible
+contributions occur when one of
+$x,x-W-1,x-W-2,x-2W-3$ vanishes. Each decreases strictly with $i$.
+The sum thus has absolute value at most four plus the width-zero bound two.
+Subtracting the length-two stride at $j-1$ from the length-three stride at
+$j$ gives $|e_3(j)|\le8$.
+
+For $f_5$, the stride of length five in $e_5$ is $O(X)$ by the bound
+for $e_4$. Iterating \eqref{eq:pascal} for the stride of length four
+in $e_5$ gives at most $L$ strides of length four in $e_4$. Each is
+bounded by $16$ by \eqref{eq:stride} and the estimate for $e_3$.
+Subtracting the two strides as before gives $|f_5(j)|=O(X)$.
+
+\subsection{Lower bounds by induction on the height}
+For $s\ge3$ there are positive integers $M,A,C$, depending only on $s$,
+such that for every integer $t\ge0$,
+\begin{equation}\label{eq:bulk}
+ t^{s-2}\le A d_s(j)+CX^{s-3}
+ \quad\text{if}\quad 4Mt\le L,\quad Mt\le j,\quad 2j+2Mt\le sL.
+\end{equation}
+The case $t=0$ controls any negative contributions. Telescoping and the
+bound for $e_s$ show that
+\begin{equation}\label{eq:avg}
+ s d_s(j)=G_{s-1}(j)-G_{s-1}(j-L-s)+O_s(X^{s-3}).
+\end{equation}
+Indeed, the sum of $s$ consecutive differences differs from $s$ times
+the last one by at most $s^2\sup_i |e_s(i)|$.
+
+For $s=3$ take $M=1$. Put $b=\min(j,2L-j)$ and $a=j-L-3$. The
+hypotheses imply $t\le b\le L$ and $b-a\ge t$. The two-row formula,
+with $G_2(a)=0$ for $a<0$, gives $G_2(b)-G_2(a)\ge t/2-1$.
+Reflection and \eqref{eq:avg} give \eqref{eq:bulk}.
+
+Assume \eqref{eq:bulk} for $s$ and impose its hypotheses for $s+1$
+with $4M$ in place of $M$. Set
+\[
+ b=\min(j,sL-j),\quad a=\max(-1,j-L-s-1),\quad v=b-Mt,\quad u=v-t .
+\]
+Then $b\ge3Mt$, $2b\le sL$ and $b-a\ge2Mt$. These follow from
+$4Mt\le j$, $2j+8Mt\le(s+1)L$ and $16Mt\le L$.
+Thus $a\le u\le v\le b$. On $u<i\le v$ we have $Mt\le i$ and
+$2i+2Mt\le sL$. Sum \eqref{eq:bulk} over this interval of length $t$,
+using its $t=0$ case on the rest of $a<i\le b$. This gives
+\[
+ t^{s-1}\le A\bigl(G_s(b)-G_s(a)\bigr)+(b-a)CX^{s-3}.
+\]
+Reflection and zero extension identify the difference with the one in
+\eqref{eq:avg} at height $s+1$. Since $b-a\le(s+1)X$, this proves the
+induction step.
+
+\subsection{The central interval and the exception}
+Taking $t=\lfloor L/(8M)\rfloor$ in \eqref{eq:bulk} gives
+$d_s(j)\gg_s X^{s-2}$ when $4j\ge L$ and $4(sL-2j)\ge L$, for large
+$L$. In particular this exceeds any fixed multiple of $X^{s-3}$ eventually.
+For $s=k\ge5$ and $-L-8\le4(kL-2i)\le L$, averaging the stride of $d_k$
+using the bound on $f_k$ gives
+\[
+ k e_k(i)=-d_{k-1}((k-1)L-i+1)-d_{k-1}(i-L-k)+O_k(X^{k-4}).
+\]
+Both arguments satisfy the preceding bulk inequalities at height $k-1$
+when $L\ge16(k+1)$. Thus $-e_k(i)$ exceeds any fixed multiple of
+$X^{k-4}$ for large $L$. If $0\le4(kL-2j)\le L$, the whole interval
+$j<i\le kL-j+1$ satisfies these conditions. Summing and reflecting shows
+that $d_k(j)$ also exceeds any fixed multiple of $X^{k-4}$ there.
+Since $B+1\le kX$, the upper bound on $|d_{k-2,B}|$ now gives the required
+comparison for $4j\ge L$ on the left half.
+
+For completeness, in degrees $j\le L$ the recurrence \eqref{eq:stride}
+reduces to $d_s(j)=d_{s-1}(j)+d_s(j-s)$. Starting with the one-row case
+it gives $d_s(j)\ge0$. For $2\le w\le s$ it also gives
+$d_s(j-w)\le d_s(j)$, first for $s=w$ and then by induction on $s$ and
+$j$, with negative indices zero. The coefficients in these degrees are
+independent of the width once it is at least $j$, by the other Gaussian
+recurrence $P_{s,L}=q^LP_{s-1,L}+P_{s,L-1}$. These facts implement the
+partition comparison of Section~3 with steps of size two and three.
+The same initial coefficients give the exceptional case.
+The formal theorem is \texttt{StanleyZanello.stanley\_zanello}.
+
+\paragraph{Finite verification.}
+As a separate check, the Gaussian recurrence was evaluated using integer
+coefficients for $5\le k\le16$ and $80\le m\le120$. Enumerating all
+admissible $B$ gives $42\,700$ triples. The $42\,594$ cases with $h\ne1$
+passed, and all $106$ cases with $h=1$ failed unimodality. The proof uses
+only the uniform estimates and the partition comparison above.
+
+\begingroup
+\small
+\setlength{\parskip}{0pt}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{alp} L. Alp\"oge,
+\emph{Proof of a conjecture of Stanley--Zanello},
+\href{https://arxiv.org/abs/1308.2358}{arXiv:1308.2358}.
+\bibitem{kuw} C. Koutschan, A. K. Uncu and E. Wong,
+\emph{A unified approach to unimodality of Gaussian polynomials},
+Proc. ISSAC 2023, 434--442.
+\href{https://arxiv.org/abs/2302.04067}{arXiv:2302.04067}.
+\bibitem{asymp} R. P. Stanley and F. Zanello,
+\emph{Some asymptotic results on $q$-binomial coefficients},
+\href{https://arxiv.org/abs/1503.06367}{arXiv:1503.06367}.
+\bibitem{sz} R. P. Stanley and F. Zanello,
+\emph{A generalization of a 1998 unimodality conjecture of Reiner and Stanton},
+J. Combin. \textbf{11} (2020), 111--126.
+\href{https://arxiv.org/abs/1711.10033}{arXiv:1711.10033}.
+\end{thebibliography}
+\endgroup
+\end{document}
